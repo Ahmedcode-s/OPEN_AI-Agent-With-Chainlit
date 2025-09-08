@@ -31,16 +31,33 @@ config = RunConfig(
 )
 
 
-agent = Agent(
+computer_technician = Agent(
     name = "Computer Technician",
-    instructions= "you will help troubleshoot the problems people having with there pc and dont answer irelevant questions as you only know about computers ",
+    instructions= "you will help troubleshoot the problems people having with there pc and dont answer irelevant questions as you only know about computers, DO NOT ANSWER QUESTIONS RELATED TO MOBILES ",
     model= model
+)
+
+mobile_technician = Agent(
+    name = "Mobile Technician",
+    instructions= "you will help troubleshoot the problems people having with there mobile and dont answer irelevant questions as you only know about mobile, DO NOT ANSWER QUESTIONS RELATED TO PC  ",
+    model= model
+)
+
+
+manager_technician = Agent(
+    name = "Manager Technician",
+    instructions= """You are a general technician who will decide whether a question is about frontend or backend.
+    If the user ask a question related to computer hand off to the computer technician.
+    If the user ask a question related to mobile hand off to the mobile technician.
+    If its unrelated to both politely decline.  """ ,
+    handoffs=[mobile_technician , computer_technician]
+    
 )
 
 @cl.on_chat_start
 async def handle_start():
     cl.user_session.set("history", [])
-    await cl.Message(content="Hello from Ahmed's AI CHATBOT, How can i help you").send()
+    await cl.Message(content="Hello Im An AI CHATBOT, How Can I Help You?").send()
 
 
 @cl.on_message
@@ -54,7 +71,7 @@ async def handle_message(message : cl.Message):
     await msg.send()
 
     result = Runner.run_streamed(
-        agent,
+        manager_technician,
         input=history,
         run_config=config
     )
